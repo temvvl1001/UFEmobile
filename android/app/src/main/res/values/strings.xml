@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">UFE</string>
+  <string name="facebook_app_id">372695956687868</string>
+  <string name="facebook_client_token">d9c83a1c8852d8ebe2b46c2ffec3406a</string>
+  <string name="fb_login_protocol_scheme">fb372695956687868</string>
+</resources>

@@ -1,0 +1,70 @@
+{
+  "project_info": {
+    "project_number": "317280346084",
+    "project_id": "ufe-mongolia-1559321814157",
+    "storage_bucket": "ufe-mongolia-1559321814157.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:317280346084:android:7866da1d469bb156f3b1f1",
+        "android_client_info": {
+          "package_name": "mn.ufe.brand_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "317280346084-2rfgag8hn8db83ugu23i6hmvuf1fg8hu.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "mn.ufe.brand_app",
+            "certificate_hash": "4266db1e0873368d174b35fbe6d5f7b1e7ef45eb"
+          }
+        },
+        {
+          "client_id": "317280346084-fva17gl292q173p405l3m2a71k2e80kk.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "mn.ufe.brand_app",
+            "certificate_hash": "7ec90ce097e8a28b35a24f515f713b5d3f647c2b"
+          }
+        },
+        {
+          "client_id": "317280346084-g65dpmh22j20vkkhh6mpi7gkapah1acd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "mn.ufe.brand_app",
+            "certificate_hash": "9f9331a62d0c77fa536138fdea82da69fb1c285a"
+          }
+        },
+        {
+          "client_id": "317280346084-ugcgjcdj9invbj9r653ne81b9rom2scs.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBBCu66GmyCwPUYQxZ4IbGeURkMvllxh80"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "317280346084-q9s2kta3po38f1f8q8bqio1bfjtsnj6s.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "317280346084-mv9hafgtuje739nodo34mr4d77itguv8.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "mn.ufe.edu"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
