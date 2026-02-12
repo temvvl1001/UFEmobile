@@ -35,9 +35,10 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
 
   final StudentClient studentClient = StudentClient();
 
-  bool isCheckingLocation = true;
-  bool isWithinSchoolArea = false;
+  bool isCheckingLocation = false;
+  bool isWithinSchoolArea = true;
   bool isFetchingData = false;
+  bool isOnlineLesson = false;
 
   String? locationError;
   Position? currentPosition;
@@ -52,7 +53,6 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
   @override
   void initState() {
     super.initState();
-    _checkLocationPermission();
   }
 
   Future<void> _checkLocationPermission() async {
@@ -110,21 +110,13 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
 
   Future<void> _onContinuePressed() async {
     debugPrint('👉 CONTINUE PRESSED');
-    if (scannedQR == null) return;
+    if (scannedQR == null || decryptedQR == null) return;
 
     setState(() => isFetchingData = true);
     try {
-      debugPrint('📨 Raw QR data: $scannedQR');
-
-      final decrypted = await decryptQR(scannedQR!);
-
-      debugPrint('📄 Decrypted JSON map: $decrypted');
-
-      setState(() => decryptedQR = decrypted);
-
       final lessonGroupId =
-          int.tryParse(decrypted['lessonGroupId'] ?? '0') ?? 0;
-      final lessonGroupDateId = decrypted['lessonGroupDateId'] ?? '';
+          int.tryParse(decryptedQR!['lessonGroupId']?.toString() ?? '0') ?? 0;
+      final lessonGroupDateId = decryptedQR!['lessonGroupDateId'] ?? '';
 
       final res = await studentClient.getAttendanceInfo(
         lessonGroupId,
@@ -155,10 +147,11 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
                 lessonName: lessonName,
                 teacher: teacher,
                 date: date,
-                rawData: jsonEncode(decrypted),
-                latitude: currentPosition?.latitude,
-                longitude: currentPosition?.longitude,
-                createAt: decrypted['createdAt'] ?? DateTime.now().toString(),
+                rawData: jsonEncode(decryptedQR),
+                latitude: isOnlineLesson ? null : currentPosition?.latitude,
+                longitude: isOnlineLesson ? null : currentPosition?.longitude,
+                createAt:
+                    decryptedQR!['createdAt'] ?? DateTime.now().toString(),
                 lessonGroupId: lessonGroupId.toString(),
                 lessonGroupDateId: lessonGroupDateId),
           ),
@@ -195,7 +188,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
       appBar: AppBar(title: const Text('QR Scanner')),
       body: isCheckingLocation
           ? const Center(child: CircularProgressIndicator())
-          : !isWithinSchoolArea
+          : !isWithinSchoolArea && !isOnlineLesson
               ? _buildLocationError()
               : _buildContent(),
     );
@@ -217,8 +210,8 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'QR уншигдлаа',
+          Text(
+            isOnlineLesson ? 'QR уншигдлаа (Online хичээл)' : 'QR уншигдлаа',
             textAlign: TextAlign.center,
             style: const TextStyle(color: Colors.white),
           ),
@@ -240,7 +233,13 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const Icon(Icons.location_off, size: 60),
-          Text(locationError ?? ''),
+          const SizedBox(height: 16),
+          Text(
+            locationError ?? '',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 16),
+          ),
+          const SizedBox(height: 24),
           ElevatedButton(
             onPressed: () {
               setState(() {
@@ -266,7 +265,7 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
   void _onQRViewCreated(QRViewController controller) {
     this.controller = controller;
 
-    controller.scannedDataStream.listen((scanData) {
+    controller.scannedDataStream.listen((scanData) async {
       if (scannedQR != null) return;
 
       final code = scanData.code;
@@ -274,9 +273,43 @@ class _QRScannerScreenState extends State<QRScannerScreen> {
 
       controller.pauseCamera();
 
-      setState(() {
-        scannedQR = code;
-      });
+      try {
+        final decrypted = await decryptQR(code);
+        final isOnline = decrypted['isOnline'] == true;
+
+        debugPrint('📊 isOnline утга: $isOnline');
+
+        setState(() {
+          scannedQR = code;
+          decryptedQR = decrypted;
+          isOnlineLesson = isOnline;
+        });
+
+        if (isOnline) {
+          debugPrint('🌐 Online хичээл - location шалгахгүй');
+          setState(() {
+            isCheckingLocation = false;
+            isWithinSchoolArea = true;
+          });
+        } else {
+          debugPrint('🏫 Offline хичээл - location шалгаж байна');
+          setState(() => isCheckingLocation = true);
+          await _checkLocationPermission();
+        }
+      } catch (e) {
+        debugPrint('❌ QR decrypt алдаа: $e');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text('QR код буруу байна'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+
+        controller.resumeCamera();
+        setState(() => scannedQR = null);
+      }
     });
   }
 

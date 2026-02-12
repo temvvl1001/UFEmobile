@@ -9,3 +9,7 @@
 # You might not be using firebase
 # -keep class com.google.firebase.** { *; }
 -keep class com.builttoroam.devicecalendar.** { *; }
+
+# Keep Play Core classes for Flutter deferred components
+-keep class com.google.android.play.core.** { *; }
+-keep interface com.google.android.play.core.** { *; }
